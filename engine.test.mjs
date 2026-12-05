@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {tank, logistic, fit, parse, check, questionSet, presets} from './docs/engine.mjs';
+const p={v:400,qi:8,qo:8,ci:.05,c0:0,t:20,cap:800};
+assert.ok(Math.abs(tank(p,50*Math.log(2)).c-.025)<1e-12);
+assert.equal(tank(p,0).x,0);
+assert.ok(Math.abs(tank({...p,v:200,qi:5,qo:3,ci:.1},100*(2**.4-1)).c-.05)<1e-12);
+assert.throws(()=>tank({...p,v:100,qi:1,qo:3},50));
+assert.equal(logistic({p0:10,k:100,r:.08},0),10);
+const f=fit({p0:20,p1:100/3,p2:50,h:10});
+assert.ok(Math.abs(f.k-100)<1e-10); assert.ok(Math.abs(f.r-Math.log(2)/10)<1e-10);
+assert.equal(parse('20*(1-exp(-0.02*t))',0),0);
+assert.ok(Math.abs(parse('ln(2)/0.02')-50*Math.log(2))<1e-10);
+assert.throws(()=>parse('globalThis.alert(1)'));
+assert.throws(()=>parse('1;2'));
+assert.equal(check({type:'number',value:0},''),false);
+assert.equal(check({type:'number',value:34.657359},'34.66'),true);
+assert.equal(check({type:'expr',fn:t=>20*(1-Math.exp(-.02*t)),samples:[0,1,20,50]},'20*(1-exp(-0.02*t))'),true);
+assert.equal(check({type:'expr',fn:t=>20*(1-Math.exp(-.02*t)),samples:[0,1,20,50]},'20'),false);
+for(const s of presets) for(const stage of questionSet(s.kind,s.p)) for(const q of stage.questions){ assert.ok(q.answer!==undefined,`${s.id} answer`); assert.ok(check(q,q.answer),`${s.id}: ${q.label} ${q.answer}`); }
+console.log('All mathematical, expression-parser and exercise checks passed.');
